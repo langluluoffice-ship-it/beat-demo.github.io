@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>节拍 Beat — 产品原型展示</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap');
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --bg: #0a0a0f;
+    --card: #15151e;
+    --accent: #6c5ce7;
+    --accent-light: #a29bfe;
+    --accent-glow: rgba(108,92,231,0.3);
+    --green: #00b894;
+    --green-glow: rgba(0,184,148,0.25);
+    --orange: #fdcb6e;
+    --text: #e8e8ef;
+    --text-dim: #8888a0;
+    --text-muted: #55556a;
+    --border: rgba(255,255,255,0.06);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  body {
+    font-family: 'Noto Sans SC', 'Inter', -apple-system, sans-serif;
+    background: #060609;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  /* === MAIN LAYOUT === */
+  .showcase {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 56px;
+    padding: 60px 40px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* === BRAND SIDE === */
+  .brand-side { max-width: 300px; padding-top: 40px; flex-shrink: 0; }
+  .brand-side h1 {
+    font-size: 42px; font-weight: 800; letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--accent-light), var(--accent), #fd79a8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .brand-side .tagline { font-size: 16px; color: var(--text-dim); line-height: 1.7; margin-bottom: 24px; }
+  .brand-side .desc { font-size: 13px; color: var(--text-muted); line-height: 1.8; margin-bottom: 28px; }
+  .feature-list { display: flex; flex-direction: column; gap: 10px; }
+  .feature-item {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--text-dim);
+  }
+  .feature-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  /* === PHONE FRAME === */
+  .phone-frame {
+    width: 375px; min-height: 812px; background: var(--bg);
+    border-radius: 44px; border: 3px solid #222;
+    position: relative; overflow: hidden; flex-shrink: 0;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.05),
+      0 25px 80px rgba(0,0,0,0.6),
+      0 0 120px var(--accent-glow);
+  }
+  .phone-notch {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 150px; height: 30px; background: #000;
+    border-radius: 0 0 20px 20px; z-index: 100;
+  }
+  .phone-status-bar {
+    height: 50px; display: flex; align-items: flex-end;
+    justify-content: space-between; padding: 0 28px 6px;
+    font-size: 13px; font-weight: 600; color: var(--text);
+    position: relative; z-index: 50;
+  }
+  .phone-status-bar .icons { font-size: 12px; display: flex; gap: 5px; align-items: center; }
+
+  /* === SCREEN CONTENT (all visible, stacked) === */
+  .screen-content { padding-bottom: 24px; }
+
+  .section-divider {
+    display: flex; align-items: center; gap: 12px;
+    padding: 28px 24px 16px; color: var(--text-muted); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 3px;
+  }
+  .section-divider::before,
+  .section-divider::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  /* === TODAY === */
+  .today-header { padding: 8px 24px 16px; }
+  .today-header .date { font-size: 24px; font-weight: 700; }
+  .today-header .sub { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+  .beat-summary { display: flex; gap: 10px; padding: 0 24px 12px; }
+  .beat-card {
+    flex: 1; background: var(--card); border-radius: var(--radius);
+    padding: 14px 16px; border: 1px solid var(--border);
+  }
+  .beat-card .label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+  .beat-card .value { font-size: 22px; font-weight: 700; color: var(--accent-light); }
+  .beat-card .value.green { color: var(--green); }
+
+  .rhythm-chain { padding: 4px 24px 16px; display: flex; align-items: center; gap: 6px; }
+  .rhythm-chain .label { font-size: 12px; color: var(--text-dim); margin-right: 6px; }
+  .chain-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 12px;
+  }
+  .chain-dot.done { background: var(--accent); color: #fff; box-shadow: 0 0 12px var(--accent-glow); }
+  .chain-dot.pending { background: var(--card); border: 2px solid var(--text-muted); color: var(--text-muted); }
+  .chain-connector { width: 12px; height: 2px; background: var(--text-muted); border-radius: 1px; }
+  .chain-connector.done { background: var(--accent); }
+
+  .timeline { padding: 0 24px 16px; }
+  .tl-item { display: flex; gap: 14px; padding: 14px 0; position: relative; }
+  .tl-item + .tl-item { border-top: 1px solid var(--border); }
+  .tl-time { width: 44px; font-size: 13px; font-weight: 500; color: var(--text-dim); padding-top: 2px; flex-shrink: 0; }
+  .tl-content { flex: 1; }
+  .tl-content .tl-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tl-content .tl-meta { font-size: 12px; color: var(--text-dim); }
+  .tl-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+  .tl-badge.done { background: var(--green-glow); color: var(--green); }
+  .tl-badge.active { background: var(--accent-glow); color: var(--accent-light); }
+  .tl-badge.bonus { background: rgba(253,203,110,0.15); color: var(--orange); }
+  .tl-status { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+  .tl-status.done { background: var(--green); box-shadow: 0 0 8px var(--green-glow); }
+  .tl-status.active { background: var(--accent-light); box-shadow: 0 0 8px var(--accent-glow); }
+  .tl-status.pending { background: var(--text-muted); }
+  .tl-item.completed .tl-title { color: var(--text-dim); text-decoration: line-through; text-decoration-color: rgba(255,255,255,0.15); }
+
+  .day-end { text-align: center; padding: 20px 0; color: var(--text-muted); font-size: 13px; position: relative; }
+  .day-end::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); }
+  .day-end span { background: var(--bg); padding: 0 16px; position: relative; z-index: 1; }
+
+  /* === FOCUS === */
+  .focus-body {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 16px 0 20px; gap: 8px;
+    background: radial-gradient(ellipse at center top, rgba(108,92,231,0.12), transparent 70%);
+  }
+  .focus-label { font-size: 14px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .timer-ring-wrapper { position: relative; width: 200px; height: 200px; margin: 10px 0; }
+  .timer-ring { width: 100%; height: 100%; }
+  .timer-ring circle { fill: none; stroke-width: 6; stroke-linecap: round; }
+  .timer-ring .track { stroke: rgba(255,255,255,0.06); }
+  .timer-ring .progress { stroke: var(--accent-light); stroke-dasharray: 628; stroke-dashoffset: 260; transform: rotate(-90deg); transform-origin: center; filter: drop-shadow(0 0 8px var(--accent-glow)); }
+  .timer-value { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  .timer-value .time { font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 2px; }
+  .timer-value .sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .focus-task-name { font-size: 18px; font-weight: 600; margin-top: 12px; }
+  .focus-task-meta { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+  .focus-progress-bar { width: 240px; height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; margin-top: 16px; overflow: hidden; }
+  .focus-progress-bar .fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-light)); border-radius: 3px; width: 58%; }
+  .focus-chain { margin-top: 20px; font-size: 13px; color: var(--text-dim); display: flex; align-items: center; gap: 6px; }
+  .mini-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .mini-dot.done { background: var(--accent); }
+  .mini-dot.current { background: var(--green); box-shadow: 0 0 6px var(--green-glow); }
+  .mini-dot.pending { background: var(--text-muted); opacity: 0.4; }
+
+  /* === MAP === */
+  .map-header { padding: 8px 24px 16px; }
+  .map-header h2 { font-size: 22px; font-weight: 700; }
+  .map-header .map-sub { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+  .map-stats { display: flex; gap: 10px; padding: 0 24px 16px; }
+  .map-stat { flex: 1; background: var(--card); border-radius: var(--radius); padding: 12px 14px; border: 1px solid var(--border); text-align: center; }
+  .map-stat .val { font-size: 20px; font-weight: 700; color: var(--accent-light); }
+  .map-stat .lbl { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .map-regions { padding: 0 24px 16px; }
+  .map-region { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 10px; border: 1px solid var(--border); position: relative; overflow: hidden; }
+  .map-region.unlocked { border-color: rgba(108,92,231,0.3); }
+  .map-region.current { border-color: var(--accent); box-shadow: 0 0 24px var(--accent-glow); }
+  .map-region.locked { opacity: 0.45; }
+  .map-region-bg { position: absolute; top: 0; right: 0; width: 120px; height: 100%; opacity: 0.15; display: flex; align-items: center; justify-content: center; font-size: 64px; }
+  .region-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .region-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .region-icon.forest { background: rgba(0,184,148,0.15); }
+  .region-icon.coast { background: rgba(116,185,255,0.15); }
+  .region-icon.mountain { background: rgba(253,203,110,0.15); }
+  .region-icon.star { background: rgba(162,155,254,0.15); }
+  .region-name { font-size: 16px; font-weight: 600; }
+  .region-badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .region-badge.done { background: var(--green-glow); color: var(--green); }
+  .region-badge.current { background: var(--accent-glow); color: var(--accent-light); }
+  .region-badge.locked { background: rgba(255,255,255,0.05); color: var(--text-muted); }
+  .region-progress { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; margin-top: 12px; overflow: hidden; }
+  .region-progress .fill { height: 100%; border-radius: 2px; }
+  .region-progress .fill.forest { background: var(--green); }
+  .region-progress .fill.coast { background: #74b9ff; }
+  .region-progress .fill.mountain { background: var(--orange); }
+  .region-milestone { font-size: 12px; color: var(--text-dim); margin-top: 8px; }
+
+  /* === CALENDAR === */
+  .cal-header { padding: 8px 24px 16px; }
+  .cal-header h2 { font-size: 22px; font-weight: 700; }
+  .cal-header .cal-month { font-size: 14px; color: var(--accent-light); margin-top: 4px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 0 24px 16px; }
+  .cal-grid .day-label { font-size: 11px; color: var(--text-muted); text-align: center; padding: 4px 0; }
+  .cal-day {
+    aspect-ratio: 1; border-radius: 10px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 14px; font-weight: 500; position: relative;
+  }
+  .cal-day.today { background: var(--accent); color: #fff; font-weight: 700; box-shadow: 0 2px 12px var(--accent-glow); }
+  .cal-day.empty { color: var(--text-muted); opacity: 0.3; }
+  .cal-day .heat { width: 6px; height: 6px; border-radius: 50%; margin-top: 2px; }
+  .cal-day .heat.high { background: var(--accent-light); }
+  .cal-day .heat.mid { background: rgba(162,155,254,0.5); }
+  .cal-day .heat.low { background: rgba(162,155,254,0.2); }
+
+  .week-chart { padding: 0 24px 16px; }
+  .week-chart h3 { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-dim); }
+  .chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 100px; }
+  .chart-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .chart-bar { width: 100%; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--accent-light), var(--accent)); min-height: 4px; }
+  .chart-bar.today-bar { background: linear-gradient(180deg, #fd79a8, var(--accent)); box-shadow: 0 0 12px var(--accent-glow); }
+  .chart-day { font-size: 11px; color: var(--text-muted); }
+  .chart-val { font-size: 10px; color: var(--text-dim); font-weight: 600; }
+
+  /* === INFO CARDS (right side) === */
+  .info-side { max-width: 320px; padding-top: 40px; display: flex; flex-direction: column; gap: 24px; flex-shrink: 0; }
+  .info-card {
+    background: var(--card); border-radius: 24px; padding: 28px 24px;
+    border: 1px solid var(--border); text-align: center;
+  }
+  .info-card .card-label {
+    font-size: 11px; color: var(--text-muted); text-transform: uppercase;
+    letter-spacing: 2px; margin-bottom: 16px;
+  }
+  .complete-icon {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--green), #00d2d3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; margin: 0 auto 16px; box-shadow: 0 0 30px var(--green-glow);
+  }
+  .complete-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .complete-sub { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+  .beat-earned { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0; }
+  .beat-earned .beat-num { font-size: 36px; font-weight: 800; color: var(--accent-light); font-variant-numeric: tabular-nums; }
+  .beat-earned .beat-label { font-size: 13px; color: var(--text-dim); }
+  .bonus-tags { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .bonus-tag { font-size: 12px; padding: 4px 12px; border-radius: 20px; font-weight: 600; }
+  .bonus-tag.green { background: var(--green-glow); color: var(--green); }
+  .bonus-tag.orange { background: rgba(253,203,110,0.15); color: var(--orange); }
+  .bonus-tag.purple { background: var(--accent-glow); color: var(--accent-light); }
+
+  /* Summary card */
+  .summary-chain { display: flex; justify-content: center; gap: 6px; margin: 12px 0 8px; }
+  .summary-chain .sc-dot {
+    width: 22px; height: 22px; border-radius: 50%; background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: #fff;
+  }
+  .summary-stats { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; text-align: left; }
+  .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); }
+  .summary-row .sr-label { font-size: 12px; color: var(--text-dim); }
+  .summary-row .sr-value { font-size: 14px; font-weight: 600; }
+  .summary-row .sr-value.accent { color: var(--accent-light); }
+  .summary-row .sr-value.green { color: var(--green); }
+  .summary-quote { font-size: 13px; color: var(--text-dim); font-style: italic; line-height: 1.6; }
+
+  /* === FEATURE CARDS (bottom section) === */
+  .features-section { max-width: 1100px; margin: 0 auto; padding: 20px 40px 60px; }
+  .features-section h2 {
+    text-align: center; font-size: 28px; font-weight: 700; margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--accent-light), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .features-section .subtitle { text-align: center; font-size: 14px; color: var(--text-dim); margin-bottom: 36px; }
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .feature-card {
+    background: var(--card); border-radius: 20px; padding: 28px 24px;
+    border: 1px solid var(--border); text-align: center;
+  }
+  .feature-card .fc-icon { font-size: 40px; margin-bottom: 16px; }
+  .feature-card .fc-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .feature-card .fc-desc { font-size: 13px; color: var(--text-dim); line-height: 1.7; }
+
+  /* Footer */
+  .page-footer { text-align: center; padding: 20px 0 40px; color: var(--text-muted); font-size: 13px; }
+
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .showcase { flex-direction: column; align-items: center; gap: 30px; }
+    .brand-side, .info-side { max-width: 100%; padding-top: 0; text-align: center; }
+    .feature-list { align-items: center; }
+  }
+  @media (max-width: 800px) {
+    .features-grid { grid-template-columns: 1fr; }
+    .phone-frame { border-radius: 36px; }
+    .showcase { padding: 30px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="showcase">
+
+  <!-- LEFT: Brand Info -->
+  <div class="brand-side">
+    <h1>节拍 Beat</h1>
+    <p class="tagline">让每件事都有回响。<br>面向大学生和职场人的游戏化日程规划工具。</p>
+    <p class="desc">将日程管理与游戏机制结合，通过节拍值、节奏链、成长地图等设计，让完成任务变得有节奏感和成就感。</p>
+    <div class="feature-list">
+      <div class="feature-item"><div class="feature-dot" style="background:var(--accent)"></div>游戏化任务管理</div>
+      <div class="feature-item"><div class="feature-dot" style="background:var(--green)"></div>番茄钟专注模式</div>
+      <div class="feature-item"><div class="feature-dot" style="background:var(--orange)"></div>成长地图激励</div>
+      <div class="feature-item"><div class="feature-dot" style="background:#fd79a8"></div>节奏数据分析</div>
+    </div>
+  </div>
+
+  <!-- CENTER: Phone with all screens -->
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="phone-status-bar">
+      <span>9:41</span>
+      <div class="icons">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="5" width="3" height="7" rx="1"/><rect x="4.5" y="3" width="3" height="9" rx="1"/><rect x="9" y="1" width="3" height="11" rx="1"/><rect x="13.5" y="0" width="2.5" height="12" rx="1" opacity="0.3"/></svg>
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 2.5C9.8 2.5 11.8 3.5 13.2 5L14.5 3.7C12.7 1.9 10.2.8 7.5.8S2.3 1.9.5 3.7L1.8 5C3.2 3.5 5.2 2.5 7.5 2.5z"/><path d="M7.5 5.5c1.4 0 2.7.5 3.6 1.4l1.3-1.3C11.1 4.3 9.4 3.6 7.5 3.6S3.9 4.3 2.6 5.6l1.3 1.3C4.8 6 6.1 5.5 7.5 5.5z"/><circle cx="7.5" cy="9" r="2"/></svg>
+        <svg width="22" height="11" viewBox="0 0 22 11" fill="currentColor"><rect x="0" y="1" width="18" height="9" rx="2" stroke="currentColor" fill="none" stroke-width="1"/><rect x="1.5" y="2.5" width="12" height="6" rx="1" fill="currentColor"/><rect x="19.5" y="4" width="2" height="3" rx="0.5"/></svg>
+      </div>
+    </div>
+
+    <div class="screen-content">
+
+      <!-- ========== SCREEN 1: TODAY ========== -->
+      <div class="today-header">
+        <div class="date">6月23日 <span style="font-size:16px;color:var(--text-dim);font-weight:500">周一</span></div>
+        <div class="sub">今天有5件事，已完成3件</div>
+      </div>
+      <div class="beat-summary">
+        <div class="beat-card">
+          <div class="label">今日节拍值</div>
+          <div class="value">248</div>
+        </div>
+        <div class="beat-card">
+          <div class="label">连续完成</div>
+          <div class="value green">3<span style="font-size:14px;font-weight:500;color:var(--text-dim)"> 连击</span></div>
+        </div>
+      </div>
+      <div class="rhythm-chain">
+        <span class="label">节奏链</span>
+        <div class="chain-dot done">✓</div>
+        <div class="chain-connector done"></div>
+        <div class="chain-dot done">✓</div>
+        <div class="chain-connector done"></div>
+        <div class="chain-dot done">✓</div>
+        <div class="chain-connector"></div>
+        <div class="chain-dot pending"></div>
+        <div class="chain-connector"></div>
+        <div class="chain-dot pending"></div>
+      </div>
+      <div class="timeline">
+        <div class="tl-item completed">
+          <div class="tl-status done"></div>
+          <div class="tl-time">09:00</div>
+          <div class="tl-content">
+            <div class="tl-title">晨读英语 <span class="tl-badge done">+30</span></div>
+            <div class="tl-meta">30min · 用时28min · <span style="color:var(--green)">准时加成</span></div>
+          </div>
+        </div>
+        <div class="tl-item completed">
+          <div class="tl-status done"></div>
+          <div class="tl-time">10:00</div>
+          <div class="tl-content">
+            <div class="tl-title">写产品方案 <span class="tl-badge done">+68</span></div>
+            <div class="tl-meta">45min · 用时52min · <span style="color:var(--orange)">连续加成×2</span></div>
+          </div>
+        </div>
+        <div class="tl-item completed">
+          <div class="tl-status done"></div>
+          <div class="tl-time">11:00</div>
+          <div class="tl-content">
+            <div class="tl-title">用户调研 <span class="tl-badge done">+84</span> <span class="tl-badge bonus">+12 提前</span></div>
+            <div class="tl-meta">60min · 用时48min · <span style="color:var(--accent-light)">连续加成×3</span></div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-status active"></div>
+          <div class="tl-time">14:00</div>
+          <div class="tl-content">
+            <div class="tl-title" style="color:var(--accent-light)">竞品分析 <span class="tl-badge active">进行中</span></div>
+            <div class="tl-meta">45min · 已用 18:22</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-status pending"></div>
+          <div class="tl-time">16:00</div>
+          <div class="tl-content">
+            <div class="tl-title">整理周报</div>
+            <div class="tl-meta">30min · 待开始</div>
+          </div>
+        </div>
+        <div class="day-end"><span>今日已结束区域</span></div>
+        <div style="text-align:center;padding:8px 0 4px">
+          <div style="font-size:13px;color:var(--text-dim)">已完成 3/5 · 节拍值 248</div>
+        </div>
+      </div>
+
+      <!-- ========== SCREEN 2: FOCUS TIMER ========== -->
+      <div class="section-divider">番茄钟专注</div>
+      <div class="focus-body">
+        <div class="focus-label">节拍进行中</div>
+        <div class="timer-ring-wrapper">
+          <svg class="timer-ring" viewBox="0 0 220 220">
+            <circle class="track" cx="110" cy="110" r="100"/>
+            <circle class="progress" cx="110" cy="110" r="100"/>
+          </svg>
+          <div class="timer-value">
+            <div class="time">26:38</div>
+            <div class="sub">剩余时间</div>
+          </div>
+        </div>
+        <div class="focus-task-name">竞品分析</div>
+        <div class="focus-task-meta">预估 45min · 已用 18:22</div>
+        <div class="focus-progress-bar">
+          <div class="fill"></div>
+        </div>
+        <div class="focus-chain">
+          今日节奏链
+          <span class="mini-dot done"></span>
+          <span class="mini-dot done"></span>
+          <span class="mini-dot done"></span>
+          <span class="mini-dot current"></span>
+          <span class="mini-dot pending"></span>
+        </div>
+      </div>
+
+      <!-- ========== SCREEN 3: GROWTH MAP ========== -->
+      <div class="section-divider">成长地图</div>
+      <div class="map-header">
+        <h2>成长地图</h2>
+        <div class="map-sub">你的每一步，都有节拍</div>
+      </div>
+      <div class="map-stats">
+        <div class="map-stat">
+          <div class="val">2,847</div>
+          <div class="lbl">累计节拍值</div>
+        </div>
+        <div class="map-stat">
+          <div class="val">23</div>
+          <div class="lbl">已用天数</div>
+        </div>
+        <div class="map-stat">
+          <div class="val">3/6</div>
+          <div class="lbl">解锁区域</div>
+        </div>
+      </div>
+      <div class="map-regions">
+        <div class="map-region unlocked">
+          <div class="map-region-bg">🌲</div>
+          <div class="region-header">
+            <div class="region-icon forest">🌿</div>
+            <div>
+              <div class="region-name">萌芽森林</div>
+              <span class="region-badge done">已通关</span>
+            </div>
+          </div>
+          <div class="region-progress"><div class="fill forest" style="width:100%"></div></div>
+          <div class="region-milestone">0 → 100 节拍 · 第1天解锁</div>
+        </div>
+        <div class="map-region unlocked">
+          <div class="map-region-bg">🌊</div>
+          <div class="region-header">
+            <div class="region-icon coast">🐚</div>
+            <div>
+              <div class="region-name">回声海岸</div>
+              <span class="region-badge done">已通关</span>
+            </div>
+          </div>
+          <div class="region-progress"><div class="fill coast" style="width:100%"></div></div>
+          <div class="region-milestone">100 → 500 节拍 · 第7天到达</div>
+        </div>
+        <div class="map-region current">
+          <div class="map-region-bg">⛰️</div>
+          <div class="region-header">
+            <div class="region-icon mountain">🏔️</div>
+            <div>
+              <div class="region-name">节律山脊</div>
+              <span class="region-badge current">探索中</span>
+            </div>
+          </div>
+          <div class="region-progress"><div class="fill mountain" style="width:68%"></div></div>
+          <div class="region-milestone">500 → 3,000 节拍 · 已到达 68%</div>
+        </div>
+        <div class="map-region locked">
+          <div class="map-region-bg">✨</div>
+          <div class="region-header">
+            <div class="region-icon star">🌟</div>
+            <div>
+              <div class="region-name">星尘旷野</div>
+              <span class="region-badge locked">未解锁</span>
+            </div>
+          </div>
+          <div class="region-progress"><div class="fill" style="width:0%;background:var(--text-muted)"></div></div>
+          <div class="region-milestone">3,000 → 8,000 节拍 · 还需 153 节拍</div>
+        </div>
+        <div class="map-region locked">
+          <div class="map-region-bg">🌌</div>
+          <div class="region-header">
+            <div class="region-icon star">💫</div>
+            <div>
+              <div class="region-name">极光深谷</div>
+              <span class="region-badge locked">未解锁</span>
+            </div>
+          </div>
+          <div class="region-progress"><div class="fill" style="width:0%;background:var(--text-muted)"></div></div>
+          <div class="region-milestone">8,000 → 20,000 节拍</div>
+        </div>
+      </div>
+
+      <!-- ========== SCREEN 4: CALENDAR ========== -->
+      <div class="section-divider">日历 · 节奏曲线</div>
+      <div class="cal-header">
+        <h2>日历</h2>
+        <div class="cal-month">2026年6月</div>
+      </div>
+      <div class="cal-grid">
+        <div class="day-label">一</div><div class="day-label">二</div><div class="day-label">三</div>
+        <div class="day-label">四</div><div class="day-label">五</div><div class="day-label">六</div><div class="day-label">日</div>
+        <div class="cal-day">1<div class="heat high"></div></div>
+        <div class="cal-day">2<div class="heat mid"></div></div>
+        <div class="cal-day">3<div class="heat high"></div></div>
+        <div class="cal-day">4<div class="heat low"></div></div>
+        <div class="cal-day">5<div class="heat mid"></div></div>
+        <div class="cal-day">6<div class="heat high"></div></div>
+        <div class="cal-day">7</div>
+        <div class="cal-day">8</div>
+        <div class="cal-day">9<div class="heat mid"></div></div>
+        <div class="cal-day">10<div class="heat high"></div></div>
+        <div class="cal-day">11<div class="heat mid"></div></div>
+        <div class="cal-day">12<div class="heat high"></div></div>
+        <div class="cal-day">13</div>
+        <div class="cal-day">14</div>
+        <div class="cal-day">15<div class="heat mid"></div></div>
+        <div class="cal-day">16<div class="heat high"></div></div>
+        <div class="cal-day">17<div class="heat mid"></div></div>
+        <div class="cal-day">18<div class="heat high"></div></div>
+        <div class="cal-day">19<div class="heat low"></div></div>
+        <div class="cal-day">20</div>
+        <div class="cal-day">21</div>
+        <div class="cal-day">22<div class="heat mid"></div></div>
+        <div class="cal-day today">23</div>
+        <div class="cal-day empty">24</div>
+        <div class="cal-day empty">25</div>
+        <div class="cal-day empty">26</div>
+        <div class="cal-day empty">27</div>
+        <div class="cal-day empty">28</div>
+        <div class="cal-day empty">29</div>
+        <div class="cal-day empty">30</div>
+      </div>
+
+      <div class="week-chart">
+        <h3>本周节拍曲线</h3>
+        <div class="chart-bars">
+          <div class="chart-bar-col">
+            <div class="chart-val">186</div>
+            <div class="chart-bar today-bar" style="height:48px"></div>
+            <div class="chart-day">周一</div>
+          </div>
+          <div class="chart-bar-col">
+            <div class="chart-val">224</div>
+            <div class="chart-bar" style="height:58px"></div>
+            <div class="chart-day">周二</div>
+          </div>
+          <div class="chart-bar-col">
+            <div class="chart-val">312</div>
+            <div class="chart-bar" style="height:80px"></div>
+            <div class="chart-day">周三</div>
+          </div>
+          <div class="chart-bar-col">
+            <div class="chart-val">198</div>
+            <div class="chart-bar" style="height:51px"></div>
+            <div class="chart-day">周四</div>
+          </div>
+          <div class="chart-bar-col">
+            <div class="chart-val">276</div>
+            <div class="chart-bar" style="height:71px"></div>
+            <div class="chart-day">周五</div>
+          </div>
+          <div class="chart-bar-col">
+            <div class="chart-val">98</div>
+            <div class="chart-bar" style="height:25px"></div>
+            <div class="chart-day">周六</div>
+          </div>
+          <div class="chart-bar-col">
+            <div class="chart-val">48</div>
+            <div class="chart-bar" style="height:12px"></div>
+            <div class="chart-day">周日</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:0 24px 24px">
+        <div style="background:var(--card);border-radius:var(--radius);padding:16px;border:1px solid var(--border)">
+          <div style="font-size:14px;font-weight:600;margin-bottom:12px;color:var(--text-dim)">本周小结</div>
+          <div style="display:flex;gap:20px">
+            <div>
+              <div style="font-size:24px;font-weight:700;color:var(--accent-light)">1,342</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px">总节拍值</div>
+            </div>
+            <div>
+              <div style="font-size:24px;font-weight:700;color:var(--green)">87%</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px">完成率</div>
+            </div>
+            <div>
+              <div style="font-size:24px;font-weight:700;color:var(--orange)">周三</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px">最高产日</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RIGHT: Info Cards -->
+  <div class="info-side">
+
+    <!-- Completion Feedback -->
+    <div class="info-card">
+      <div class="card-label">完成反馈</div>
+      <div class="complete-icon">✓</div>
+      <div class="complete-title">竞品分析 · 完成！</div>
+      <div class="complete-sub">用时 42min · 提前 3 分钟</div>
+      <div class="beat-earned">
+        <span class="beat-num">72</span>
+        <span class="beat-label">节拍值</span>
+      </div>
+      <div class="bonus-tags">
+        <span class="bonus-tag green">准时加成 ×1.5</span>
+        <span class="bonus-tag orange">连续 ×4 +60%</span>
+        <span class="bonus-tag purple">提前 +2 节拍</span>
+      </div>
+    </div>
+
+    <!-- Daily Summary -->
+    <div class="info-card">
+      <div class="card-label">每日小结</div>
+      <div style="font-size:28px;margin-bottom:4px">🎵</div>
+      <div class="complete-title">今日小结</div>
+      <div class="summary-chain">
+        <div class="sc-dot">✓</div>
+        <div class="sc-dot">✓</div>
+        <div class="sc-dot">✓</div>
+        <div class="sc-dot">✓</div>
+        <div class="sc-dot">✓</div>
+      </div>
+      <div style="font-size:12px;color:var(--accent-light);margin-bottom:12px">完美节奏！全部完成</div>
+      <div class="summary-stats">
+        <div class="summary-row">
+          <span class="sr-label">今日节拍值</span>
+          <span class="sr-value accent">386</span>
+        </div>
+        <div class="summary-row">
+          <span class="sr-label">完成事项</span>
+          <span class="sr-value green">5 / 5</span>
+        </div>
+        <div class="summary-row">
+          <span class="sr-label">最高产时段</span>
+          <span class="sr-value">10:00–12:00</span>
+        </div>
+        <div class="summary-row">
+          <span class="sr-label">时间感知力</span>
+          <span class="sr-value">82%</span>
+        </div>
+      </div>
+      <div class="summary-quote">「今天比昨天多完成 1 件事，节奏感 +12%」</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- BOTTOM: Feature Highlights -->
+<div class="features-section">
+  <h2>核心功能</h2>
+  <p class="subtitle">四大模块，构建你的节奏系统</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="fc-icon">⏱️</div>
+      <div class="fc-title">番茄钟专注</div>
+      <div class="fc-desc">可视化倒计时环 + 进度追踪，沉浸于每一项任务，感受时间的节拍。</div>
+    </div>
+    <div class="feature-card">
+      <div class="fc-icon">🗺️</div>
+      <div class="fc-title">成长地图</div>
+      <div class="fc-desc">节拍值解锁五大区域，从萌芽森林到极光深谷，看见自己的每一步成长。</div>
+    </div>
+    <div class="feature-card">
+      <div class="fc-icon">📊</div>
+      <div class="fc-title">节奏数据分析</div>
+      <div class="fc-desc">热力日历 + 周度曲线 + 每日小结，多维度分析你的时间使用节奏。</div>
+    </div>
+  </div>
+</div>
+
+<div class="page-footer">节拍 Beat · 让每件事都有回响</div>
+
+</body>
+</html>
